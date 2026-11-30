@@ -152,6 +152,8 @@ activemq-data/
 # Environments
 .env
 .envrc
+!/.envrc
+.direnv/
 .venv
 env/
 venv/
@@ -221,3 +223,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Advent of Code inputs are user-specific.
+data/inputs/*.txt
+!data/inputs/.gitkeep
+
+# Nix build outputs
+/result
+/result-*
