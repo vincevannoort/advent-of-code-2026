@@ -7,7 +7,11 @@ PATTERN = ["r", "o", "y", "g", "b", "v"]
 def get_distance(current_color: str, next_color: str) -> int:
     current_position = PATTERN.index(current_color)
     next_position = PATTERN.index(next_color)
-    return (next_position - current_position) % len(PATTERN) or len(PATTERN)
+    return (
+        (next_position - current_position) % len(PATTERN)
+        # when the remainder is 0, it means we went throught the full pattern
+        or len(PATTERN)
+    )
 
 
 def part_one(input_text: str) -> object:
