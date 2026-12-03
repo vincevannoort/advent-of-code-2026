@@ -10,13 +10,15 @@ class Coordinate(NamedTuple):
 
 
 class Grid:
-    def __init__(self, input_text: str, marker: str = "#") -> None:
+    def __init__(self, input_text: str, markers: tuple[str, ...] = ("#",)) -> None:
         self.input_text = input_text
-        self.marker = marker
+        self.markers = markers
         self.grid: dict[Coordinate, str] = {}
+
+        # Insert marked items
         for y, line in enumerate(input_text.splitlines()):
             for x, char in enumerate(line):
-                if char == self.marker:
+                if char in self.markers:
                     self.grid[Coordinate(x, y)] = char
 
         # TODO: clean this up later
@@ -56,53 +58,30 @@ class Grid:
     def iter_partial(
         self,
         min_x: int = 0,
+        max_x: int | None = None,
         min_y: int = 0,
+        max_y: int | None = None,
     ) -> Generator[tuple[Coordinate, str]]:
         yield from (
             (coordinate, value)
             for coordinate, value in self.grid.items()
-            if coordinate.x >= min_x and coordinate.y >= min_y
+            if coordinate.x >= min_x
+            and coordinate.y >= min_y
+            and (not max_x or coordinate.x < max_x)
+            and (not max_y or coordinate.y < max_y)
         )
 
 
-# TODO: very slow, but works, can probably come up with a much faster algorithm
 def part_one(input_text: str) -> object:
     grid = Grid(input_text)
     squares = 0
-    for top_left, value in grid:
-        for top_right, value in grid:
-            if not (top_left.y == top_right.y and top_left.x < top_right.x and top_left != top_right):
-                continue
-            for bottom_left, value in grid:
-                if not (top_left.x == bottom_left.x and top_left.y < bottom_left.y and top_left != bottom_left):
-                    continue
-                for bottom_right, value in grid:
-                    if not (
-                        bottom_left.y == bottom_right.y
-                        and top_right.x == bottom_right.x
-                        and bottom_left != bottom_right
-                        and top_right != bottom_right
-                    ):
-                        continue
-
-                    top_side = top_right.x - top_left.x
-                    right_side = bottom_right.y - top_right.y
-                    left_side = bottom_left.y - top_left.y
-                    bottom_side = bottom_right.x - bottom_left.x
-                    if not (top_side == right_side == left_side == bottom_side):
-                        continue
-                    squares += 1
-                    print(f"found square: {squares}")
-
-    return squares
-
-
-def part_two(input_text: str) -> object:
-    grid = Grid(input_text)
-    squares = 0
 
     for top_left, value in grid:
-        for top_right, value in grid.iter_partial(min_x=top_left.x + 1, min_y=top_left.y):
+        for top_right, value in grid.iter_partial(
+            min_x=top_left.x + 1,
+            min_y=top_left.y,
+            max_y=top_left.y + 1,
+        ):
             if top_left == top_right:
                 continue
 
@@ -116,6 +95,29 @@ def part_two(input_text: str) -> object:
 
             if bottom_right and bottom_left:
                 squares += 1
-                print(f"found square: {squares}")
+
+    return squares
+
+
+def part_two(input_text: str) -> object:
+    grid = Grid(input_text)
+    squares = 0
+
+    for top_left, value in grid:
+        for top_right, value in grid.iter_partial(
+            min_x=top_left.x + 1,
+            min_y=top_left.y,
+        ):
+            if top_left == top_right:
+                continue
+
+            first_part = top_right.x - top_left.x
+            second_part = top_right.y - top_left.y
+
+            bottom_right = grid.get(Coordinate(top_right.x - second_part, top_right.y + first_part))
+            bottom_left = grid.get(Coordinate(top_left.x - second_part, top_left.y + first_part))
+
+            if bottom_right and bottom_left:
+                squares += 1
 
     return squares
