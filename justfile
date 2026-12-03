@@ -19,7 +19,7 @@ all *args:
     uv run python -m aoc all "$@"
 
 test:
-    uv run python -m pytest tests
+    uv run python -m pytest -s tests
 
 _test-file day:
     @case "$1" in \
@@ -35,13 +35,13 @@ _test-file day:
 
 test-day day:
     @file=$(just _test-file "$1") || exit $?; \
-    uv run python -m pytest "$file" -v -x
+    uv run python -m pytest "$file" -v -x -s
 
 test-watch day="":
     @if [ -z "$1" ]; then \
-        command='uv run python -m pytest tests'; \
+        command='uv run python -m pytest -s tests'; \
     else \
         file=$(just _test-file "$1") || exit $?; \
-        command="uv run python -m pytest $file -v -x"; \
+        command="uv run python -m pytest $file -v -x -s"; \
     fi; \
     uv run watchfiles "$command" aoc solutions tests data/examples

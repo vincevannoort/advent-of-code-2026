@@ -16,5 +16,6 @@ package = false
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "termcolor>=3.3.0",
     "watchfiles>=1.3.0",
 ]

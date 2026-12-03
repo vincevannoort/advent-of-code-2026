@@ -99,6 +99,11 @@ just test-watch
 Watch just one day's tests with `just test-watch 2`. Both watch commands
 observe all solution code, tests, and example inputs. Stop them with Ctrl+C.
 
+The test commands disable pytest's output capture, so printed output is visible
+as it happens and terminal-aware color libraries can detect an interactive
+terminal. If output is redirected and you still want colors, use
+`FORCE_COLOR=1 just test` (unless `NO_COLOR` is set).
+
 Scaffolded tests read the corresponding example file. Replace the placeholder
 expected answers and remove the skip decorators to enable each test. Pytest
 also runs the existing `unittest`-style tests.
