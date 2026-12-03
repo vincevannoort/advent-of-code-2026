@@ -114,8 +114,9 @@ def scaffold_day(day: int) -> None:
         ROOT / "data" / "inputs" / f"{day:02d}.txt": "",
         ROOT / "data" / "examples" / f"{day:02d}.txt": "",
         ROOT / "tests" / f"test_{day_name}.py": dedent(f"""\
-            import unittest
             from pathlib import Path
+
+            import pytest
 
             from solutions.{day_name} import part_one, part_two
 
@@ -124,14 +125,14 @@ def scaffold_day(day: int) -> None:
             )
 
 
-            class Day{day:02d}ExampleTests(unittest.TestCase):
-                def test_part_one(self):
-                    self.skipTest("Replace with the example answer, then remove this line")
-                    self.assertEqual(part_one(EXAMPLE.read_text(encoding="utf-8")), None)
+            @pytest.mark.skip(reason="Replace with the example answer, then remove this decorator")
+            def test_part_one():
+                assert part_one(EXAMPLE.read_text(encoding="utf-8")) == ...
 
-                def test_part_two(self):
-                    self.skipTest("Replace with the example answer, then remove this line")
-                    self.assertEqual(part_two(EXAMPLE.read_text(encoding="utf-8")), None)
+
+            @pytest.mark.skip(reason="Replace with the example answer, then remove this decorator")
+            def test_part_two():
+                assert part_two(EXAMPLE.read_text(encoding="utf-8")) == ...
             """),
     }
 

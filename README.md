@@ -40,8 +40,8 @@ just scaffold 1
 This creates `solutions/day01.py`, `data/inputs/01.txt`,
 `data/examples/01.txt`, and `tests/test_day01.py`. Scaffolding will not
 overwrite existing files. The generated example tests are skipped until you
-fill in the expected answers and remove the corresponding `self.skipTest(...)`
-lines.
+fill in the expected answers and remove the corresponding `@pytest.mark.skip`
+decorators.
 
 During December, scaffold the current day with:
 
@@ -78,14 +78,30 @@ just all --example
 
 ## Tests
 
-Run the example tests with Python's built-in `unittest`:
+Run the example tests with pytest:
 
 ```sh
 just test
 ```
 
+Run one day's tests, stopping at the first failure:
+
+```sh
+just test-day 2
+```
+
+Rerun all tests automatically when code, tests, or example inputs change:
+
+```sh
+just test-watch
+```
+
+Watch just one day's tests with `just test-watch 2`. Both watch commands
+observe all solution code, tests, and example inputs. Stop them with Ctrl+C.
+
 Scaffolded tests read the corresponding example file. Replace the placeholder
-expected answers and remove `self.skipTest(...)` to enable each test.
+expected answers and remove the skip decorators to enable each test. Pytest
+also runs the existing `unittest`-style tests.
 
 ## Layout
 
