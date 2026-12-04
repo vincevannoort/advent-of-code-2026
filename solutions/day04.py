@@ -5,10 +5,13 @@ from itertools import product
 from math import ceil
 from typing import NewType
 
+from rich.pretty import pprint
+
 COLORS = ["r", "o", "y", "g", "b", "v"]
 WILDCARD = "?"
 Barcode = NewType("Barcode", list[str])
 Instruction = NewType("Instruction", list[str])
+ColorOptions = NewType("ColorOptions", set[str])
 
 
 def valid_instruction(barcode: Barcode, instruction: Instruction) -> bool:
@@ -22,17 +25,42 @@ def valid_instruction(barcode: Barcode, instruction: Instruction) -> bool:
     return True
 
 
-def instruction_options(instruction: Instruction) -> Generator[Instruction]:
-    wildcards = Counter(instruction).get(WILDCARD)
+def instruction_options(barcode: Barcode, instruction: Instruction) -> Generator[Instruction]:
 
-    if not wildcards:
+    wildcard_count = Counter(instruction).get(WILDCARD)
+    if not wildcard_count:
         yield instruction
         return None
 
-    # TODO: there must be a smarter way to know chich colors to try based on the barcode
-    wildcard_options = product(COLORS, repeat=wildcards)
+    print()
+    wildcards: list[ColorOptions] = []
+    for i, color in enumerate(instruction):
+        color_options: set[str] = set()
+        if color is not WILDCARD:
+            continue
+        for j in range(i + len(instruction), len(barcode), len(instruction)):
+            color_options.add(barcode[j])
 
-    for wildcard_option in list(wildcard_options):
+        pprint(color_options)
+        if not color_options:
+            # TODO: something smart here
+            wildcards.append(ColorOptions(set(COLORS)))
+        elif color_options == set(WILDCARD):
+            # TODO: or here
+            wildcards.append(ColorOptions(set(COLORS)))
+        else:
+            wildcards.append(ColorOptions(color_options))
+
+    wildcard_options = product(*wildcards)
+    pprint(
+        {
+            "barcode": barcode,
+            "instruction": instruction,
+            "wildcards": wildcards,
+        }
+    )
+
+    for wildcard_option in wildcard_options:
         # Complete instruction using wildcards.
         test_instruction = copy(instruction)
         for color in wildcard_option:
@@ -49,6 +77,7 @@ def find_instruction(barcode: Barcode) -> list[str]:
 
     for index in range(len(barcode)):
         for instruction in instruction_options(
+            barcode=barcode,
             instruction=Instruction(barcode[: index + 1]),
         ):
             if valid_instruction(barcode, instruction):
