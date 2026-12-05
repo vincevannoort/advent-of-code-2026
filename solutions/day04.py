@@ -5,8 +5,6 @@ from itertools import product
 from math import ceil
 from typing import NewType
 
-from rich.pretty import pprint
-
 COLORS = ["r", "o", "y", "g", "b", "v"]
 WILDCARD = "?"
 Barcode = NewType("Barcode", list[str])
@@ -32,33 +30,31 @@ def instruction_options(barcode: Barcode, instruction: Instruction) -> Generator
         yield instruction
         return None
 
-    print()
     wildcards: list[ColorOptions] = []
     for i, color in enumerate(instruction):
         color_options: set[str] = set()
-        if color is not WILDCARD:
+        # Only find options for wildcards
+        if color != WILDCARD:
             continue
+
+        # Start from the next intruction, since we know the first one is the wildcard
         for j in range(i + len(instruction), len(barcode), len(instruction)):
             color_options.add(barcode[j])
 
-        pprint(color_options)
-        if not color_options:
-            # TODO: something smart here
-            wildcards.append(ColorOptions(set(COLORS)))
-        elif color_options == set(WILDCARD):
-            # TODO: or here
-            wildcards.append(ColorOptions(set(COLORS)))
+        # A wildcard does not have to be included, since basically anything is allowed
+        remaining_color_options = color_options - set(WILDCARD)
+
+        # Any color allowed
+        if not remaining_color_options:
+            wildcards.append(ColorOptions(set(COLORS[-1])))
+        # Single option
+        elif len(remaining_color_options) == 1:
+            wildcards.append(ColorOptions(remaining_color_options))
+        # Multiple options, instruction not valid
         else:
-            wildcards.append(ColorOptions(color_options))
+            return None
 
     wildcard_options = product(*wildcards)
-    pprint(
-        {
-            "barcode": barcode,
-            "instruction": instruction,
-            "wildcards": wildcards,
-        }
-    )
 
     for wildcard_option in wildcard_options:
         # Complete instruction using wildcards.
