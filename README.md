@@ -87,16 +87,16 @@ just test
 Run one day's tests, stopping at the first failure:
 
 ```sh
-just test-day 2
+just test 2
 ```
 
 Rerun all tests automatically when code, tests, or example inputs change:
 
 ```sh
-just test-watch
+just test --watch
 ```
 
-Watch just one day's tests with `just test-watch 2`. Both watch commands
+Watch just one day's tests with `just test 2 --watch`. Both watch commands
 observe all solution code, tests, and example inputs. Stop them with Ctrl+C.
 
 The test commands disable pytest's output capture, so printed output is visible
