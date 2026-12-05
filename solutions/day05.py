@@ -1,5 +1,7 @@
 from itertools import product
 
+from rich.pretty import pprint
+
 type ButtonCombination = tuple[
     str,
     str | None,
@@ -61,5 +63,42 @@ def part_one(input_text: str) -> object:
     return sum(numbers)
 
 
+def is_reachable(number: tuple[int, int, int, int]) -> bool:
+    return False
+
+
 def part_two(input_text: str) -> object:
-    raise NotImplementedError
+    # Given:
+    # - Any number of button presses
+    # - Screen fits maximum 4 numbers
+    # Ideas:
+    # - Some actions cancel each other out
+    # - Some actions do not do anything given certain state
+    # - Given these numbers many numbers probably are unreachable
+    # - Approach it backwards
+    # - Calculate possible for every number position
+    # - Some smart maths to
+    # - Between 0 < 35332647 < 49995000 (sum of every number up to 10^4)
+    # - Button instructions are all uneven numbers
+
+    buttons = input_text.split()
+
+    # Determine possible numbers per location
+    digits = [0] + [
+        int(digit)
+        for button in buttons
+        if button.startswith("[") and button.endswith("]") and (digit := button[1:-1]) and digit.isdigit()
+    ]
+
+    # given these digits, how do we determine what digits can be reached?
+    while True:
+        break
+
+    pprint(digits)
+
+    reachable_numbers = 0
+    for a, b, c, d in product(range(10), range(10), range(10), range(10)):
+        if is_reachable((a, b, c, d)):
+            reachable_numbers += 1
+
+    return reachable_numbers
