@@ -1,7 +1,7 @@
 from itertools import product
 
 type ButtonCombination = tuple[
-    str | None,
+    str,
     str | None,
     str | None,
 ]
@@ -47,7 +47,7 @@ def part_one(input_text: str) -> object:
         for button in buttons
         for button_combination in list(
             product(
-                [button, None],
+                [button],
                 buttons + [None],
                 buttons + [None],
             )
