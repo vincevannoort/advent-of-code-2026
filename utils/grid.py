@@ -44,6 +44,9 @@ class Grid[T]:
     def get(self, index: Coordinate) -> T | None:
         return self.grid.get(index)
 
+    def find_coordinate_by_value(self, value: T) -> Coordinate:
+        return next(k for k, v in self.grid.items() if v == value)
+
     def __iter__(self) -> Generator[tuple[Coordinate, T]]:
         yield from self.grid.items()
 
